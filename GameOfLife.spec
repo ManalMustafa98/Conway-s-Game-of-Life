@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['game_of_life.py'],
+    ['main.py'],
     pathex=[],
     binaries=[],
     datas=[],

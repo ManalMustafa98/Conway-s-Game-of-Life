@@ -1,6 +1,6 @@
 # Conway's Game of Life
 
-A full-window, colorful Python/Tkinter version of Conway's Game of Life.
+A simple, light-themed Python/Tkinter version of Conway's Game of Life.
 
 ## Requirements
 
@@ -12,11 +12,18 @@ A full-window, colorful Python/Tkinter version of Conway's Game of Life.
 From this folder, run:
 
 ```powershell
-python game_of_life.py
+python main.py
 ```
 
 The app opens maximized and adapts the board and side panels to the available
 window size.
+
+## Project layout
+
+- `main.py` starts the application.
+- `gui\game_window.py` contains the Tkinter interface.
+- `logic\game_logic.py` contains the Game of Life rules and board calculations.
+- `test_game_of_life.py` tests the game logic.
 
 ## How to play
 
@@ -26,7 +33,7 @@ window size.
    automatically.
 4. Select **New Game** to clear the board and make another pattern.
 
-Green cells are alive and dark cells are dead. The right panel explains each
+Green cells are alive and pale cells are empty. The right panel explains each
 Game of Life rule and displays a play-by-play decision for every cell at every
 generation, including its living-neighbor count and outcome.
 
@@ -64,5 +71,5 @@ install PyInstaller and run:
 
 ```powershell
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameOfLife game_of_life.py
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameOfLife main.py
 ```

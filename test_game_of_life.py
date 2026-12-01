@@ -1,6 +1,6 @@
 import unittest
 
-from game_of_life import next_generation
+from logic.game_logic import next_generation
 
 
 class NextGenerationTests(unittest.TestCase):

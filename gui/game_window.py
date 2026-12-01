@@ -1,56 +1,29 @@
 import tkinter as tk
 from tkinter import messagebox
 
+from logic.game_logic import (
+    GENERATION_LIMIT,
+    GRID_SIZES,
+    neighbor_count,
+    next_generation,
+)
 
-GRID_SIZES = (4, 6, 8)
-GENERATION_LIMIT = 200
 STEP_DELAY_MS = 700
 
 COLORS = {
-    "background": "#0b1220",
-    "panel": "#151f32",
-    "panel_light": "#1d2b43",
-    "border": "#2b3b56",
-    "text": "#f3f6fc",
-    "muted": "#9eacc2",
-    "accent": "#36d6c3",
-    "alive": "#a3f567",
-    "alive_active": "#c5ff9b",
-    "dead": "#202d43",
-    "dead_active": "#344661",
-    "danger": "#ff7185",
-    "blue": "#78aaff",
+    "background": "#f1f3f5",
+    "panel": "#ffffff",
+    "panel_light": "#f7f8fa",
+    "border": "#d2d7dd",
+    "text": "#27313b",
+    "muted": "#59636e",
+    "accent": "#536f8c",
+    "alive": "#9bc79b",
+    "alive_active": "#afd4af",
+    "dead": "#fafbfc",
+    "dead_active": "#e8edf1",
+    "danger": "#a45454",
 }
-
-
-def neighbor_count(board, row, column):
-    """Count living cells in the eight surrounding positions."""
-    size = len(board)
-    return sum(
-        1
-        for row_offset in (-1, 0, 1)
-        for column_offset in (-1, 0, 1)
-        if (row_offset != 0 or column_offset != 0)
-        and 0 <= row + row_offset < size
-        and 0 <= column + column_offset < size
-        and board[row + row_offset][column + column_offset]
-    )
-
-
-def next_generation(board):
-    """Return the next Game of Life board using simultaneous updates."""
-    size = len(board)
-    next_board = [[False for _ in range(size)] for _ in range(size)]
-
-    for row in range(size):
-        for column in range(size):
-            neighbors = neighbor_count(board, row, column)
-            if board[row][column]:
-                next_board[row][column] = neighbors in (2, 3)
-            else:
-                next_board[row][column] = neighbors == 3
-
-    return next_board
 
 
 class GameOfLifeApp:
@@ -79,7 +52,7 @@ class GameOfLifeApp:
 
         self.build_dashboard()
         self.log_activity(
-            "Welcome! Choose a grid and starting population, then build your board."
+            "Choose a grid size and click Create empty board to begin."
         )
 
     def build_dashboard(self):
@@ -88,27 +61,25 @@ class GameOfLifeApp:
         header.columnconfigure(0, weight=1)
         tk.Label(
             header,
-            text="LIFE",
-            font=("Segoe UI", 25, "bold"),
-            fg=COLORS["accent"],
+            text="Conway's Game of Life",
+            font=("Segoe UI", 21, "bold"),
+            fg=COLORS["text"],
             bg=COLORS["background"],
-        ).grid(row=0, column=0, sticky="w")
+        ).grid(row=0, column=0, sticky="w", pady=(1, 2))
         tk.Label(
             header,
-            text="CONWAY'S GAME OF LIFE   /   CELLULAR AUTOMATON",
-            font=("Segoe UI", 10, "bold"),
+            text="A simple simulation of cells and their neighbors",
+            font=("Segoe UI", 10),
             fg=COLORS["muted"],
             bg=COLORS["background"],
-        ).grid(row=1, column=0, sticky="w", pady=(1, 0))
+        ).grid(row=1, column=0, sticky="w")
 
         self.generation_badge = tk.Label(
             header,
-            text="GENERATION  0",
+            text="Generation 0",
             font=("Segoe UI", 11, "bold"),
-            fg=COLORS["background"],
-            bg=COLORS["accent"],
-            padx=14,
-            pady=8,
+            fg=COLORS["accent"],
+            bg=COLORS["background"],
         )
         self.generation_badge.grid(row=0, column=1, rowspan=2, sticky="e")
 
@@ -155,12 +126,12 @@ class GameOfLifeApp:
 
     def build_controls(self, parent):
         panel = self.make_panel(
-            parent, 0, "GAME SETUP", "Choose your board and create the starting pattern."
+            parent, 0, "Game setup", "Choose a board size and starting population."
         )
         tk.Label(
             panel,
-            text="BOARD SIZE",
-            font=("Segoe UI", 9, "bold"),
+            text="Grid size",
+            font=("Segoe UI", 10, "bold"),
             fg=COLORS["muted"],
             bg=COLORS["panel"],
         ).grid(row=2, column=0, sticky="w", pady=(2, 5))
@@ -176,22 +147,23 @@ class GameOfLifeApp:
         size_menu.config(
             bg=COLORS["panel_light"],
             fg=COLORS["text"],
-            activebackground=COLORS["border"],
+            activebackground=COLORS["dead_active"],
             activeforeground=COLORS["text"],
-            highlightthickness=0,
-            relief="flat",
+            highlightthickness=1,
+            highlightbackground=COLORS["border"],
+            relief="solid",
             anchor="w",
             font=("Segoe UI", 10),
         )
         size_menu["menu"].config(
-            bg=COLORS["panel_light"], fg=COLORS["text"], activebackground=COLORS["accent"]
+            bg=COLORS["panel"], fg=COLORS["text"], activebackground=COLORS["dead_active"]
         )
         size_menu.grid(row=3, column=0, sticky="ew", pady=(0, 14), ipady=5)
 
         tk.Label(
             panel,
-            text="STARTING ALIVE CELLS",
-            font=("Segoe UI", 9, "bold"),
+            text="Living cells to start",
+            font=("Segoe UI", 10, "bold"),
             fg=COLORS["muted"],
             bg=COLORS["panel"],
         ).grid(row=4, column=0, sticky="w", pady=(0, 5))
@@ -202,7 +174,8 @@ class GameOfLifeApp:
             bg=COLORS["panel_light"],
             fg=COLORS["text"],
             insertbackground=COLORS["text"],
-            relief="flat",
+            relief="solid",
+            bd=1,
             font=("Segoe UI", 11),
         )
         self.alive_entry.grid(row=5, column=0, sticky="ew", ipady=8, pady=(0, 4))
@@ -216,7 +189,7 @@ class GameOfLifeApp:
         self.limit_label.grid(row=6, column=0, sticky="w", pady=(0, 14))
 
         self.create_button = self.make_button(
-            panel, "BUILD EMPTY BOARD", self.create_grid_from_setup, COLORS["accent"]
+            panel, "Create empty board", self.create_grid_from_setup, COLORS["accent"]
         )
         self.create_button.grid(row=7, column=0, sticky="ew", ipady=7)
 
@@ -232,7 +205,7 @@ class GameOfLifeApp:
         self.setup_status.grid(row=8, column=0, sticky="w", pady=(15, 10))
 
         self.reset_button = self.make_button(
-            panel, "NEW GAME", self.reset_game, COLORS["panel_light"]
+            panel, "New game", self.reset_game, COLORS["panel_light"]
         )
         self.reset_button.grid(row=9, column=0, sticky="ew", ipady=6, pady=(4, 0))
 
@@ -248,7 +221,7 @@ class GameOfLifeApp:
 
     def build_board_panel(self, parent):
         panel = self.make_panel(
-            parent, 1, "PLAYING FIELD", "Click empty squares to place living cells."
+            parent, 1, "Game board", "Click the squares to choose living cells."
         )
         panel.rowconfigure(2, weight=1)
         self.board_status = tk.Label(
@@ -271,60 +244,53 @@ class GameOfLifeApp:
         legend.grid(row=4, column=0, sticky="ew", pady=(12, 0))
         tk.Label(
             legend,
-            text="●  ALIVE",
-            font=("Segoe UI", 9, "bold"),
+            text="●  Alive",
+            font=("Segoe UI", 9),
             fg=COLORS["alive"],
             bg=COLORS["panel"],
         ).pack(side="left")
         tk.Label(
             legend,
-            text="■  DEAD",
-            font=("Segoe UI", 9, "bold"),
+            text="■  Empty",
+            font=("Segoe UI", 9),
             fg=COLORS["muted"],
             bg=COLORS["panel"],
         ).pack(side="right")
 
     def build_info_panel(self, parent):
-        panel = self.make_panel(parent, 2, "HOW LIFE WORKS", "Each cell checks its eight neighbors.")
+        panel = self.make_panel(parent, 2, "Rules and activity", "Each cell checks its eight neighbors.")
         rules = [
-            ("01", "LONELINESS", "Alive + fewer than 2 neighbors → dies", COLORS["blue"]),
-            ("02", "SURVIVAL", "Alive + 2 or 3 neighbors → lives", COLORS["alive"]),
-            ("03", "CROWDING", "Alive + more than 3 neighbors → dies", COLORS["danger"]),
-            ("04", "BIRTH", "Dead + exactly 3 neighbors → lives", COLORS["accent"]),
+            ("Underpopulation", "A living cell with fewer than 2 neighbors dies."),
+            ("Survival", "A living cell with 2 or 3 neighbors stays alive."),
+            ("Overpopulation", "A living cell with more than 3 neighbors dies."),
+            ("Birth", "An empty cell with exactly 3 neighbors becomes alive."),
         ]
-        for index, (number, title, description, color) in enumerate(rules, start=2):
-            card = tk.Frame(panel, bg=COLORS["panel_light"], padx=10, pady=8)
+        for index, (title, description) in enumerate(rules, start=2):
+            card = tk.Frame(panel, bg=COLORS["panel_light"], padx=9, pady=7)
             card.grid(row=index, column=0, sticky="ew", pady=3)
-            card.columnconfigure(1, weight=1)
-            tk.Label(
-                card,
-                text=number,
-                font=("Segoe UI", 9, "bold"),
-                fg=color,
-                bg=COLORS["panel_light"],
-            ).grid(row=0, column=0, rowspan=2, sticky="nw", padx=(0, 9))
+            card.columnconfigure(0, weight=1)
             tk.Label(
                 card,
                 text=title,
-                font=("Segoe UI", 9, "bold"),
+                font=("Segoe UI", 10, "bold"),
                 fg=COLORS["text"],
                 bg=COLORS["panel_light"],
-            ).grid(row=0, column=1, sticky="w")
+            ).grid(row=0, column=0, sticky="w")
             tk.Label(
                 card,
                 text=description,
-                font=("Segoe UI", 8),
+                font=("Segoe UI", 9),
                 fg=COLORS["muted"],
                 bg=COLORS["panel_light"],
                 wraplength=220,
                 justify="left",
-            ).grid(row=1, column=1, sticky="w", pady=(2, 0))
+            ).grid(row=1, column=0, sticky="w", pady=(2, 0))
 
         tk.Label(
             panel,
-            text="LIVE PLAY-BY-PLAY",
-            font=("Segoe UI", 9, "bold"),
-            fg=COLORS["accent"],
+            text="What happens each generation",
+            font=("Segoe UI", 10, "bold"),
+            fg=COLORS["text"],
             bg=COLORS["panel"],
         ).grid(row=6, column=0, sticky="w", pady=(13, 6))
         activity_frame = tk.Frame(panel, bg=COLORS["panel_light"])
@@ -336,14 +302,15 @@ class GameOfLifeApp:
             activity_frame,
             height=12,
             wrap="word",
-            bg=COLORS["panel_light"],
+            bg=COLORS["panel"],
             fg=COLORS["text"],
             insertbackground=COLORS["text"],
             selectbackground=COLORS["border"],
-            relief="flat",
-            padx=10,
-            pady=8,
-            font=("Consolas", 9),
+            relief="solid",
+            bd=1,
+            padx=8,
+            pady=6,
+            font=("Segoe UI", 9),
             state="disabled",
         )
         self.activity.grid(row=0, column=0, sticky="nsew")
@@ -353,29 +320,25 @@ class GameOfLifeApp:
         scrollbar.grid(row=0, column=1, sticky="ns")
         self.activity.configure(yscrollcommand=scrollbar.set)
         self.activity.tag_configure("heading", foreground=COLORS["accent"])
-        self.activity.tag_configure("birth", foreground=COLORS["alive"])
+        self.activity.tag_configure("birth", foreground="#527b55")
         self.activity.tag_configure("death", foreground=COLORS["danger"])
         self.activity.tag_configure("muted", foreground=COLORS["muted"])
 
     def make_button(self, parent, text, command, background):
-        foreground = COLORS["background"] if background in (
-            COLORS["accent"],
-            COLORS["alive"],
-            COLORS["blue"],
-        ) else COLORS["text"]
+        foreground = COLORS["panel"] if background == COLORS["accent"] else COLORS["text"]
         return tk.Button(
             parent,
             text=text,
             command=command,
             bg=background,
             fg=foreground,
-            activebackground=COLORS["alive_active"],
-            activeforeground=COLORS["background"],
+            activebackground=COLORS["dead_active"],
+            activeforeground=COLORS["text"],
             disabledforeground=COLORS["muted"],
-            relief="flat",
-            bd=0,
+            relief="raised",
+            bd=1,
             cursor="hand2",
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 10),
         )
 
     def update_alive_limit(self, _selection=None):
@@ -417,7 +380,7 @@ class GameOfLifeApp:
         self.started = False
         self.seen_states.clear()
         self.draw_board()
-        self.generation_badge.config(text="GENERATION  0")
+        self.generation_badge.config(text="Generation 0")
         self.board_status.config(text=f"Choose {alive} cells to bring to life")
         self.setup_status.config(text=f"Selected 0 of {alive} starting cells.")
         self.log_activity(
@@ -454,13 +417,13 @@ class GameOfLifeApp:
                         if self.board[row][column]
                         else COLORS["dead_active"]
                     ),
-                    fg=COLORS["background"],
-                    activeforeground=COLORS["background"],
-                    disabledforeground=COLORS["background"],
-                    relief="flat",
-                    bd=0,
-                    highlightthickness=2,
-                    highlightbackground=COLORS["panel"],
+                    fg=COLORS["text"],
+                    activeforeground=COLORS["text"],
+                    disabledforeground=COLORS["text"],
+                    relief="raised",
+                    bd=1,
+                    highlightthickness=1,
+                    highlightbackground=COLORS["border"],
                     highlightcolor=COLORS["accent"],
                     cursor="hand2" if not self.started else "arrow",
                     font=("Segoe UI", 18, "bold"),
@@ -525,8 +488,8 @@ class GameOfLifeApp:
         self.generation = 0
         self.seen_states = {self.board_state()}
         self.set_board_enabled(False)
-        self.generation_badge.config(text="GENERATION  0")
-        self.board_status.config(text="Generation 0  ·  counting neighbors...")
+        self.generation_badge.config(text="Generation 0")
+        self.board_status.config(text="Generation 0 - counting neighbors...")
         self.log_activity(
             f"Simulation started with {self.requested_alive} living cells.",
             "The board is read as one snapshot; all cells update together.",
@@ -543,16 +506,16 @@ class GameOfLifeApp:
         self.generation += 1
         self.board = new_board
         self.update_board_colors()
-        self.generation_badge.config(text=f"GENERATION  {self.generation}")
+        self.generation_badge.config(text=f"Generation {self.generation}")
 
         details, born, died, alive_count = self.describe_generation(old_board, new_board)
         self.log_activity(
-            f"GENERATION {self.generation}: {alive_count} alive  |  "
-            f"{born} born  |  {died} died",
+            f"Generation {self.generation}: {alive_count} alive, "
+            f"{born} born, {died} died",
             *details,
         )
         self.board_status.config(
-            text=f"Generation {self.generation}  ·  {alive_count} living cells"
+            text=f"Generation {self.generation} - {alive_count} living cells"
         )
 
         if alive_count == 0:
@@ -582,17 +545,16 @@ class GameOfLifeApp:
                 is_alive = new_board[row][column]
                 position = f"Cell ({row + 1}, {column + 1})"
                 if was_alive and not is_alive:
-                    born_or_died = "DIES"
                     reason = (
                         "underpopulation" if neighbors < 2 else "overpopulation"
                     )
                     details.append(
-                        f"{position}: {born_or_died} — {neighbors} neighbors ({reason})."
+                        f"{position}: dies - {neighbors} neighbors ({reason})."
                     )
                     died += 1
                 elif not was_alive and is_alive:
                     details.append(
-                        f"{position}: BORN — exactly 3 living neighbors."
+                        f"{position}: born - exactly 3 living neighbors."
                     )
                     born += 1
                 elif was_alive:
@@ -609,7 +571,7 @@ class GameOfLifeApp:
         self.started = False
         self.stop_timer()
         self.board_status.config(text=f"Simulation ended at generation {self.generation}")
-        self.log_activity(f"GAME OVER: {reason}")
+        self.log_activity(f"Game ended: {reason}")
 
     def set_board_enabled(self, enabled):
         for row in self.buttons:
@@ -629,7 +591,7 @@ class GameOfLifeApp:
         self.board = []
         self.generation = 0
         self.draw_board()
-        self.generation_badge.config(text="GENERATION  0")
+        self.generation_badge.config(text="Generation 0")
         self.board_status.config(text="Build a board to get started")
         self.setup_status.config(text="Build a board to begin.")
         self.log_activity("Game reset. Choose your setup to begin again.")
@@ -643,9 +605,9 @@ class GameOfLifeApp:
         self.activity.config(state="normal")
         self.activity.insert("end", heading + "\n", "heading")
         for detail in details:
-            if "BORN" in detail:
+            if "born" in detail.lower():
                 tag = "birth"
-            elif "DIES" in detail:
+            elif "dies" in detail.lower():
                 tag = "death"
             else:
                 tag = "muted"
@@ -656,13 +618,3 @@ class GameOfLifeApp:
             self.activity.delete("1.0", f"{line_count - 500}.0")
         self.activity.see("end")
         self.activity.config(state="disabled")
-
-
-def main():
-    root = tk.Tk()
-    GameOfLifeApp(root)
-    root.mainloop()
-
-
-if __name__ == "__main__":
-    main()
