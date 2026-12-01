@@ -3,17 +3,23 @@ GENERATION_LIMIT = 200
 
 
 def neighbor_count(board, row, column):
-    """Count living cells in the eight surrounding positions."""
     size = len(board)
-    return sum(
-        1
-        for row_offset in (-1, 0, 1)
-        for column_offset in (-1, 0, 1)
-        if (row_offset != 0 or column_offset != 0)
-        and 0 <= row + row_offset < size
-        and 0 <= column + column_offset < size
-        and board[row + row_offset][column + column_offset]
-    )
+    count = 0
+
+    for i in range(-1, 2):
+        for j in range(-1, 2):
+
+            if i == 0 and j == 0:
+                continue
+
+            r = row + i
+            c = column + j
+
+            if 0 <= r < size and 0 <= c < size:
+                if board[r][c]:
+                    count += 1
+
+    return count
 
 
 def next_generation(board):
